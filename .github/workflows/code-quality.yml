@@ -1,0 +1,61 @@
+name: Code Quality
+
+on:
+  push:
+    branches: [ main, develop ]
+  pull_request:
+    branches: [ main, develop ]
+
+jobs:
+  code-quality:
+    runs-on: ubuntu-latest
+
+    steps:
+    - uses: actions/checkout@v3
+
+    - name: Set up Python
+      uses: actions/setup-python@v4
+      with:
+        python-version: '3.11'
+
+    - name: Install dependencies
+      run: |
+        pip install black isort mypy pylint
+
+    - name: Check code formatting with Black
+      run: black backend --check
+
+    - name: Check import sorting with isort
+      run: isort backend --check-only
+
+    - name: Run mypy type checker
+      run: mypy backend || true
+
+    - name: Run pylint
+      run: pylint backend || true
+
+  security-check:
+    runs-on: ubuntu-latest
+
+    steps:
+    - uses: actions/checkout@v3
+
+    - name: Set up Python
+      uses: actions/setup-python@v4
+      with:
+        python-version: '3.11'
+
+    - name: Install bandit
+      run: pip install bandit
+
+    - name: Run security check
+      run: |
+        bandit -r backend -f json -o bandit-report.json || true
+        bandit -r backend
+
+    - name: Upload security report
+      uses: actions/upload-artifact@v3
+      if: always()
+      with:
+        name: bandit-report
+        path: bandit-report.json

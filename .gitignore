@@ -1,0 +1,17 @@
+*.pyc
+__pycache__/
+*.egg-info/
+dist/
+build/
+.venv/
+venv/
+env/
+node_modules/
+dist/
+.env
+.env.local
+.DS_Store
+*.log
+media/
+staticfiles/
+db.sqlite3
